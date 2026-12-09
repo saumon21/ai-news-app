@@ -81,7 +81,7 @@ AI 동향을 꾸준히 확인하지만 영문 기사를 일일이 읽을 시간�
 - 유니크: (user_id, name)
 
 **articles**
-- id, user_id, source, url, title_original, title_ko, summary_ko, published_at
+- id, user_id, source, url, author (nullable), title_original, title_ko, summary_ko, published_at
 - category_id (nullable, 카테고리 삭제 시 set null)
 - notion_page_id (nullable), created_at
 - 유니크: (user_id, url)

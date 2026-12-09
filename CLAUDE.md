@@ -31,7 +31,7 @@ Next 16 / React 19 / Tailwind 4: 이전 버전과 API가 다르다. `AGENTS.md`�
 - **인증/데이터 분리:** Clerk 미들웨어가 모든 페이지와 API를 보호한다(미로그인 → 로그인 화면). 모든 DB 쿼리는 Clerk `userId`로 스코프를 제한해야 한다.
 - **데이터 모델:**
   - `categories`: id, user_id, name, description(Claude 분류 힌트), created_at. 유니크 `(user_id, name)`.
-  - `articles`: id, user_id, source, url, title_original, title_ko, summary_ko, published_at, category_id, notion_page_id, created_at. 유니크 `(user_id, url)`. `category_id`는 nullable이며 `ON DELETE SET NULL`. null은 '미분류'로 표시하며, 카테고리 삭제 시 기사 처리도 이 방식이다. `notion_page_id`는 nullable.
+  - `articles`: id, user_id, source, url, author(nullable), title_original, title_ko, summary_ko, published_at, category_id, notion_page_id, created_at. 유니크 `(user_id, url)`. `category_id`는 nullable이며 `ON DELETE SET NULL`. null은 '미분류'로 표시하며, 카테고리 삭제 시 기사 처리도 이 방식이다. `notion_page_id`는 nullable.
 - **기본 카테고리:** 사용자의 최초 접근 시 기본 카테고리를 해당 사용자 행으로 복사한다(예: 모델/연구, 제품/서비스, 투자/비즈니스, 규제/윤리, 기타). 이후 사용자가 자유롭게 추가·수정·삭제한다. (선택) 카테고리 변경 후 기존 기사 재분류.
 - **API 라우트:**
   - `POST /api/news/fetch` — 수집·번역·요약·분류
