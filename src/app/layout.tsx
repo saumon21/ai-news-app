@@ -2,6 +2,7 @@ import { koKR } from "@clerk/localizations";
 import { ClerkProvider, Show, UserButton } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Link from "next/link";
 import { Suspense } from "react";
 import "./globals.css";
 
@@ -31,7 +32,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Suspense>
             <Show when="signed-in">
               <header className="flex items-center justify-between border-b border-black/10 px-6 py-3 dark:border-white/15">
-                <span className="font-semibold">AI 뉴스 수집기</span>
+                <div className="flex items-center gap-4">
+                  <Link href="/" className="font-semibold">
+                    AI 뉴스 수집기
+                  </Link>
+                  <Link
+                    href="/dashboard"
+                    className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                  >
+                    대시보드
+                  </Link>
+                </div>
                 <UserButton />
               </header>
             </Show>

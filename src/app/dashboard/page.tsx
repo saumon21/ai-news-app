@@ -2,20 +2,23 @@ import { auth } from "@clerk/nextjs/server";
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { Suspense } from "react";
 import { CategoryBar, UNCATEGORIZED } from "@/components/category-bar";
+import { DashboardSkeleton } from "@/components/dashboard-skeleton";
+import { EmptyState } from "@/components/empty-state";
 import { NewsCard } from "@/components/news-card";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 
 export const metadata = { title: "대시보드 · AI 뉴스 수집기" };
 
+// 한 번에 보여줄 최대 기사 수(최신순). 페이지네이션은 아직 없다.
+const MAX_ARTICLES = 60;
+
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   return (
-    <Suspense
-      fallback={<p className="m-auto text-slate-500">불러오는 중…</p>}
-    >
+    <Suspense fallback={<DashboardSkeleton />}>
       <DashboardContent searchParams={searchParams} />
     </Suspense>
   );
@@ -60,7 +63,8 @@ async function DashboardContent({
       .from(articles)
       .where(and(eq(articles.userId, userId), filter))
       // 최신 발행순. 발행일이 없는 기사는 뒤로 보낸다.
-      .orderBy(sql`${articles.publishedAt} desc nulls last`, desc(articles.createdAt)),
+      .orderBy(sql`${articles.publishedAt} desc nulls last`, desc(articles.createdAt))
+      .limit(MAX_ARTICLES),
     db
       .select({ id: articles.id })
       .from(articles)
@@ -84,11 +88,10 @@ async function DashboardContent({
         />
 
         {rows.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 py-16 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
-            {selected
-              ? "이 카테고리에 해당하는 뉴스가 없습니다."
-              : "아직 수집된 뉴스가 없습니다. 상단의 ‘뉴스 가져오기’를 눌러 시작하세요."}
-          </div>
+          <EmptyState
+            kind={selected ? "filtered" : "none"}
+            hasCategories={userCategories.length > 0}
+          />
         ) : (
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {rows.map((article) => (

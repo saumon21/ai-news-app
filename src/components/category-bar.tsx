@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { Category } from "@/db/schema";
+import { LinkPending } from "@/components/link-pending";
 import { getCategoryColor } from "@/lib/category-colors";
 
 export const UNCATEGORIZED = "uncategorized";
 
 const chipBase =
-  "inline-flex items-center rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500";
+  "inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500";
 const chipIdle =
   "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800";
 const chipActive =
@@ -32,6 +33,7 @@ function Chip({
       }`}
     >
       {children}
+      <LinkPending />
     </Link>
   );
 }
@@ -74,7 +76,7 @@ export function CategoryBar({
         type="button"
         disabled
         title="준비 중"
-        className="inline-flex items-center gap-1 rounded-full border border-dashed border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:text-slate-400"
+        className="inline-flex min-h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-dashed border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:text-slate-400"
       >
         <span aria-hidden>＋</span> 카테고리 추가
       </button>

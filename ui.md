@@ -76,7 +76,7 @@ Tailwind 기본 팔레트를 그대로 쓰고, 별도 커스텀 색은 만들지
 
 - `sticky top-0 z-10 border-b border-slate-200 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-900/80`
 - 내부: `flex h-16 items-center justify-between`
-- 좌측: 앱 이름 **AI 뉴스 수집기** (`text-lg font-bold`), 홈 링크.
+- 좌측: 앱 이름 **AI 뉴스 수집기**(홈 링크) 오른쪽에 **대시보드** 링크(`text-sm text-zinc-600 hover:text-zinc-900`)를 둔다.
 - 우측: **뉴스 가져오기** 버튼(주요 버튼) + Clerk `UserButton`. 카테고리 관리 화면 링크는 `text-sm text-slate-600 hover:text-slate-900`로 버튼 왼쪽에 둔다.
 
 ### 4.2 뉴스 가져오기 버튼
@@ -89,7 +89,8 @@ Tailwind 기본 팔레트를 그대로 쓰고, 별도 커스텀 색은 만들지
 
 카드 목록 바로 위에 가로로 나열하고, **마지막에 카테고리 추가 버튼**을 둔다.
 
-- 컨테이너: `flex flex-wrap items-center gap-2` (모바일에서 칩이 많으면 `overflow-x-auto flex-nowrap`로 가로 스크롤 허용)
+- 컨테이너: `flex flex-wrap items-center gap-2`. 모바일에서도 가로 스크롤 없이 **줄바꿈**으로 펼치고, 칩이 많으면 아래로 늘어나 페이지 세로 스크롤로 본다. 칩과 추가 버튼은 `shrink-0 whitespace-nowrap`로 글자가 칩 안에서 줄바꿈되지 않게 한다.
+- 칩 높이는 `min-h-9`(36px)로 맞춘다. 칩을 누르면 이동하는 동안 칩 안에 작은 스피너(`LinkPending`, `useLinkStatus`)를 보여 즉시 반응을 준다.
 - 첫 칩은 항상 **전체**, 이어서 사용자 카테고리 순서대로, 필요 시 **미분류** 칩(해당 기사가 있을 때만). 칩 색은 같은 카테고리의 카드 배지 색과 같다.
 - 칩(링크 `<Link href="?category=ID">`로 구현해 선택 상태를 URL 쿼리로 유지):
   - 공통: `inline-flex items-center rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors`
@@ -97,7 +98,8 @@ Tailwind 기본 팔레트를 그대로 쓰고, 별도 커스텀 색은 만들지
   - **카테고리·미분류** 칩: "카테고리 색상" 표의 색을 쓴다. 비선택은 파스텔 배경(`-50`)+같은 계열 글자·테두리, 선택은 같은 계열의 진한 면(`-600`)+흰 글자. 선택 칩에는 `aria-current="page"`를 붙인다.
   - 선택적으로 건수 표시: `ml-1.5 text-xs opacity-70`
 - **카테고리 추가 버튼**(목록 맨 끝):
-  - 점선 칩 형태로 일반 칩과 구분: `inline-flex items-center gap-1 rounded-full border border-dashed border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-500 hover:border-indigo-500 hover:text-indigo-600 dark:border-slate-600`
+  - 기능(`POST /api/categories`)이 구현되기 전에는 `disabled` 상태로 자리만 두고 `disabled:cursor-not-allowed disabled:opacity-60`을 적용한다.
+  - 점선 칩 형태로 일반 칩과 구분: `inline-flex min-h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-dashed border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-500 hover:border-indigo-500 hover:text-indigo-600 dark:border-slate-600`
   - 라벨: `＋ 카테고리 추가` (아이콘 `+` 16px + 텍스트). 모바일에서도 텍스트를 유지한다.
   - 클릭 시 이름(필수)·설명(선택, Claude 분류 힌트) 입력 폼을 인라인 팝오버 또는 모달로 연다. 저장 즉시 칩 목록에 반영한다(`POST /api/categories`).
   - 입력 폼: 라벨 `text-sm font-medium`, 입력 `rounded-lg border border-slate-300 px-3 py-2 text-sm focus-visible:outline-indigo-500`, 하단에 [취소](보조 버튼)·[추가](주요 버튼). 이름 중복 시 필드 아래 `text-xs text-red-600`로 안내.
@@ -108,22 +110,26 @@ Tailwind 기본 팔레트를 그대로 쓰고, 별도 커스텀 색은 만들지
 - 그리드: `grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3`
 - 카드: `flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-slate-900`
 - 구성(위→아래):
-  1. **상단 줄:** 카테고리 배지(좌) · 발행일(우, 메타 스타일). `flex items-center justify-between gap-2`
-  2. **제목(한국어):** `mt-3 text-base font-semibold leading-snug text-slate-900 dark:text-slate-100`, 최대 2줄 `line-clamp-2`. 원문 제목은 `title` 속성(툴팁)에 둔다.
-  3. **요약(2~3문장):** `mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300`, 최대 4줄 `line-clamp-4`.
-  4. **하단 줄**(`mt-auto pt-4`, 위에 `border-t border-slate-100 dark:border-slate-800` 구분선): 출처(좌, `text-xs text-slate-500`) · 액션(우)
+  1. **상단 줄:** 카테고리 배지(좌) · 발행일(우, 메타 스타일). `flex items-center justify-between gap-2`. 배지는 `min-w-0 max-w-[60%]` + 글자 `truncate`, 날짜는 `shrink-0`으로 이름이 길어도 날짜를 밀어내지 않게 한다.
+  2. **제목(한국어):** `mt-3 text-base font-semibold leading-snug text-slate-900 dark:text-slate-100`, 최대 2줄 `line-clamp-2`, 긴 단어는 `break-words`. 원문 제목은 `title` 속성(툴팁)에 둔다.
+  3. **요약(2~3문장):** `mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300`, 최대 4줄 `line-clamp-4`, `break-words`.
+  4. **하단 줄**(`mt-auto pt-4`, 위에 `border-t border-slate-100 dark:border-slate-800` 구분선): 출처(좌, `min-w-0 truncate text-xs text-slate-500`) · 액션(우, `shrink-0`). `gap-3`을 두어 좁은 화면에서도 한 줄에 들어가고, 출처만 말줄임된다.
 - **카테고리 배지:** `inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium` + "카테고리 색상" 표의 배지 색(예: 모델/연구 `bg-blue-100 text-blue-800`). 미분류는 연회색(`bg-slate-100 text-slate-500`). 상단 카테고리 칩과 같은 색을 쓴다.
-- **원문 링크:** 텍스트 링크 "원문 보기 ↗", `text-sm text-slate-600 hover:text-indigo-600`, `target="_blank" rel="noopener noreferrer"`.
+- **원문 링크:** 텍스트 링크 "원문 보기 ↗", `text-sm text-slate-600 hover:text-indigo-600`. 터치 영역은 `inline-flex min-h-9 items-center`(36px)로 확보하고 `-my-1.5 py-1.5`로 카드 높이는 늘리지 않는다. `target="_blank" rel="noopener noreferrer"`.
 - **Notion 버튼:** 보조 버튼 `rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`
   - 기본: "Notion에 저장"
   - 저장 중: 비활성 + "저장 중…"
   - 저장 완료(`notion_page_id` 존재): 버튼 대신 `text-sm font-medium text-emerald-600`의 "✓ 저장됨", 재클릭 불가.
   - 실패: 카드 하단에 `text-xs text-red-600` 오류 문구 + 버튼 라벨 "다시 시도".
 
-### 4.5 빈 상태 / 로딩
+### 4.5 빈 상태 / 로딩 / 오류
 
-- **기사 없음:** 카드 영역 중앙에 `rounded-xl border border-dashed border-slate-300 py-16 text-center`. 문구 "아직 수집된 뉴스가 없습니다. 상단의 ‘뉴스 가져오기’를 눌러 시작하세요." 카테고리 필터 결과가 비었으면 "이 카테고리에 해당하는 뉴스가 없습니다."
-- **초기 로딩:** 카드와 같은 크기의 스켈레톤(`animate-pulse`, `bg-slate-200 dark:bg-slate-800`)을 6개 표시.
+- **기사 없음(`EmptyState` `kind="none"`):** 카드 영역 중앙, `flex flex-col items-center rounded-xl border border-dashed border-slate-300 px-6 py-16 text-center`. 구성은 아이콘(`size-10 text-slate-300`) → 제목(`text-base font-semibold`) → 설명(`text-sm text-slate-500`, `max-w-sm`). 제목 "아직 수집된 뉴스가 없습니다". 설명은 **현재 존재하는 기능만** 안내한다. 가져오기 버튼이 구현되기 전에는 "뉴스 가져오기 기능이 준비되면 …", 버튼이 생기면 "상단의 ‘뉴스 가져오기’를 눌러 시작하세요."로 바꾼다. 카테고리가 하나도 없으면 설명에 카테고리도 함께 언급한다.
+- **필터 결과 없음(`kind="filtered"`):** 제목 "이 카테고리에 해당하는 뉴스가 없습니다", 설명 "다른 카테고리를 선택하거나 전체 뉴스를 확인해 보세요." 아래에 **전체 보기** 보조 버튼(링크 `/dashboard`)을 둔다.
+- **초기 로딩(`DashboardSkeleton`):** 실제 화면과 같은 구조로 제목 · 칩 줄 · 카드 6개의 스켈레톤을 그린다(`animate-pulse`, `bg-slate-200 dark:bg-slate-800`, 카드는 `h-56`, 같은 그리드·패딩). 루트에 `aria-busy="true"`. `page.tsx`의 Suspense fallback과 `loading.tsx`가 같은 컴포넌트를 쓴다.
+- **필터 전환 중:** 같은 페이지에서 쿼리만 바뀌면 fallback이 다시 뜨지 않으므로 칩의 `LinkPending` 스피너로 반응을 준다.
+- **조회 실패(`error.tsx`):** `role="alert"`, `rounded-xl border border-red-200 bg-red-50 p-6 text-center`. 제목 "뉴스를 불러오지 못했습니다", 설명 한 문장, **다시 시도** 버튼(`reset()`, `bg-red-600 text-white`, `min-h-9`).
+- **표시 상한:** 목록은 최신순 최대 60건(`MAX_ARTICLES`)만 불러온다. 페이지네이션이 생기면 이 규칙을 갱신한다.
 
 ### 4.6 상태·오류 메시지
 
@@ -144,10 +150,12 @@ Tailwind 기본 팔레트를 그대로 쓰고, 별도 커스텀 색은 만들지
 - 칩 목록은 `<nav aria-label="카테고리">`, 카드 목록은 `<ul>`/`<li>` 또는 `<article>`로 마크업한다.
 - 아이콘만 있는 버튼에는 `aria-label`을 단다.
 - 본문 텍스트 대비는 WCAG AA(4.5:1) 이상. 위 토큰 조합을 벗어나지 않는다.
-- 터치 대상은 최소 높이 36px 이상(`py-1.5` 이상).
+- 터치 대상은 최소 높이 36px 이상(`min-h-9`). 칩, 원문 링크, 버튼 모두 해당한다.
+- 로딩 스켈레톤은 `aria-busy`, 오류는 `role="alert"`로 상태를 보조기기에 전달한다. 로딩 스피너 같은 장식 요소에는 `aria-hidden`을 단다.
 
 ## 7. 구현 메모
 
 - 카테고리 필터는 서버 컴포넌트에서 `searchParams`(Next 16에서는 비동기)를 읽어 처리한다. 코드를 쓰기 전 `node_modules/next/dist/docs/`의 관련 가이드를 확인할 것.
 - 카테고리 추가 폼, 뉴스 가져오기·Notion 버튼처럼 상태가 필요한 부분만 클라이언트 컴포넌트(`"use client"`)로 분리한다.
+- 모바일(≈360px)에서 확인할 것: 칩 줄이 줄바꿈으로 자연스럽게 펼쳐지는지, 카드 상단 배지·하단 출처가 넘치지 않는지, 긴 영어 제목이 카드 밖으로 나오지 않는지.
 - 유틸리티 클래스가 반복되면 컴포넌트(`Chip`, `NewsCard`, `Badge`, `Button`)로 추출하고, `@apply` 남용은 피한다.
