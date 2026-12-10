@@ -129,7 +129,7 @@ Tailwind 기본 팔레트를 그대로 쓰고, 별도 커스텀 색은 만들지
 - **초기 로딩(`DashboardSkeleton`):** 실제 화면과 같은 구조로 제목 · 칩 줄 · 카드 6개의 스켈레톤을 그린다(`animate-pulse`, `bg-slate-200 dark:bg-slate-800`, 카드는 `h-56`, 같은 그리드·패딩). 루트에 `aria-busy="true"`. `page.tsx`의 Suspense fallback과 `loading.tsx`가 같은 컴포넌트를 쓴다.
 - **필터 전환 중:** 같은 페이지에서 쿼리만 바뀌면 fallback이 다시 뜨지 않으므로 칩의 `LinkPending` 스피너로 반응을 준다.
 - **조회 실패(`error.tsx`):** `role="alert"`, `rounded-xl border border-red-200 bg-red-50 p-6 text-center`. 제목 "뉴스를 불러오지 못했습니다", 설명 한 문장, **다시 시도** 버튼(`reset()`, `bg-red-600 text-white`, `min-h-9`).
-- **표시 상한:** 목록은 최신순 최대 60건(`MAX_ARTICLES`)만 불러온다. 페이지네이션이 생기면 이 규칙을 갱신한다.
+- **페이지 나누기:** 목록은 최신순으로 한 페이지에 9건(`PAGE_SIZE`)씩 보여준다. 카드 그리드 아래 가운데에 `Pagination`(`<nav aria-label="페이지">`)을 두고, 이전 · 번호(현재 주변만, 나머지는 …) · 다음 순으로 나열한다. 현재 페이지는 indigo 면 + `aria-current="page"`, 첫/마지막 페이지의 이전/다음은 비활성이다. 페이지는 URL 쿼리 `?page=N`으로 유지하고(1페이지는 생략) 카테고리 필터와 함께 쓴다. 카테고리를 바꾸면 1페이지로 돌아가며, 범위를 벗어난 값은 가장 가까운 유효 페이지로 맞춘다. 페이지가 1개뿐이면 표시하지 않는다.
 
 ### 4.6 상태·오류 메시지
 
