@@ -10,9 +10,14 @@ const CURRENT =
 const DISABLED =
   "cursor-not-allowed border-slate-200 bg-white text-slate-400 opacity-60 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-600";
 
-// 현재 페이지 주변만 보여주고 나머지는 말줄임(…)으로 줄인다.
+// 주변 페이지 수: 현재 페이지 앞뒤로 이만큼씩 보여준다.
+const SIBLINGS = 2;
+
+// 항상 첫/마지막 페이지와 현재 페이지 앞뒤 SIBLINGS개를 보여주고,
+// 번호가 이어지지 않는 구간에만 말줄임(…)을 넣는다(이어지면 생략).
 function pageItems(page: number, total: number): (number | "gap")[] {
-  const set = new Set([1, total, page - 1, page, page + 1]);
+  const set = new Set([1, total]);
+  for (let n = page - SIBLINGS; n <= page + SIBLINGS; n++) set.add(n);
   const nums = [...set].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
   const items: (number | "gap")[] = [];
   nums.forEach((n, i) => {
