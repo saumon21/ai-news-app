@@ -1,4 +1,5 @@
 import type { Article } from "@/db/schema";
+import { SaveNewsButton } from "@/components/save-news-button";
 import { getCategoryColor, type CategoryColor } from "@/lib/category-colors";
 
 const dateFormatter = new Intl.DateTimeFormat("ko-KR", {
@@ -50,11 +51,10 @@ export function NewsCard({
           {article.source}
         </span>
         <div className="flex shrink-0 items-center gap-3">
-          {article.notionPageId && (
-            <span className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
-              ✓ 저장됨
-            </span>
-          )}
+          <SaveNewsButton
+            articleId={article.id}
+            initiallySaved={Boolean(article.notionPageId)}
+          />
           <a
             href={article.url}
             target="_blank"
