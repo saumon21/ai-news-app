@@ -8,6 +8,7 @@ import { FetchNewsButton } from "@/components/fetch-news-button";
 import { NewsCard } from "@/components/news-card";
 import { Pagination } from "@/components/pagination";
 import { db } from "@/db";
+import { assignCategoryColors } from "@/lib/category-colors";
 import { articles, categories } from "@/db/schema";
 
 export const metadata = { title: "대시보드 · AI 뉴스 수집기" };
@@ -95,6 +96,7 @@ async function DashboardContent({
     .offset((page - 1) * PAGE_SIZE);
 
   const nameById = new Map(userCategories.map((c) => [c.id, c.name]));
+  const colors = assignCategoryColors(userCategories.map((c) => c.name));
 
   return (
     <main className="flex-1 bg-slate-50 dark:bg-slate-950">
@@ -108,6 +110,7 @@ async function DashboardContent({
 
         <CategoryBar
           categories={userCategories}
+          colors={colors}
           selected={selected}
           showUncategorized={uncategorized.length > 0 || selected === UNCATEGORIZED}
         />
@@ -123,6 +126,7 @@ async function DashboardContent({
               <li key={article.id}>
                 <NewsCard
                   article={article}
+                  colors={colors}
                   categoryName={
                     article.categoryId
                       ? (nameById.get(article.categoryId) ?? null)

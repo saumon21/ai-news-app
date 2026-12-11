@@ -56,7 +56,7 @@ const BY_NAME: Record<string, CategoryColor> = {
   기타: gray,
 };
 
-// 사용자가 추가한 카테고리는 이름 해시로 고른다(같은 이름은 항상 같은 색).
+// 사용자가 추가한 카테고리용 색. assignCategoryColors가 생성 순서대로 나눠 준다.
 // 기본 5색·회색과 겹치지 않는 색만 쓴다.
 const FALLBACK: CategoryColor[] = [
   color(
@@ -91,14 +91,38 @@ const FALLBACK: CategoryColor[] = [
   ),
 ];
 
-/** 이름이 null이면 '미분류'(연회색). */
-export function getCategoryColor(name: string | null): CategoryColor {
+/**
+ * 카테고리 이름 → 색 매핑. 기본 카테고리는 고정 색, 사용자가 추가한 카테고리는
+ * 생성 순서대로 추가 색을 하나씩 받아 서로 겹치지 않는다(색 수를 넘으면 순환).
+ * `names`는 생성순으로 넘긴다.
+ */
+export function assignCategoryColors(
+  names: string[],
+): Map<string, CategoryColor> {
+  const map = new Map<string, CategoryColor>();
+  let custom = 0;
+  for (const name of names) {
+    const fixed = BY_NAME[name];
+    if (fixed) {
+      map.set(name, fixed);
+    } else {
+      map.set(name, FALLBACK[custom % FALLBACK.length]);
+      custom += 1;
+    }
+  }
+  return map;
+}
+
+/** 이름이 null이면 '미분류'(연회색). `colors`에 없는 이름은 해시로 고른다. */
+export function getCategoryColor(
+  name: string | null,
+  colors?: Map<string, CategoryColor>,
+): CategoryColor {
   if (name === null) return lightGray;
-  const fixed = BY_NAME[name];
-  if (fixed) return fixed;
+  const assigned = colors?.get(name) ?? BY_NAME[name];
+  if (assigned) return assigned;
 
   let hash = 0;
   for (const ch of name) hash = (hash * 31 + ch.codePointAt(0)!) >>> 0;
   return FALLBACK[hash % FALLBACK.length];
 }
-

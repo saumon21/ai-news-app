@@ -1,5 +1,5 @@
 import type { Article } from "@/db/schema";
-import { getCategoryColor } from "@/lib/category-colors";
+import { getCategoryColor, type CategoryColor } from "@/lib/category-colors";
 
 const dateFormatter = new Intl.DateTimeFormat("ko-KR", {
   year: "numeric",
@@ -11,9 +11,11 @@ const dateFormatter = new Intl.DateTimeFormat("ko-KR", {
 export function NewsCard({
   article,
   categoryName,
+  colors,
 }: {
   article: Article;
   categoryName: string | null;
+  colors?: Map<string, CategoryColor>;
 }) {
   const date = article.publishedAt ?? article.createdAt;
 
@@ -21,7 +23,7 @@ export function NewsCard({
     <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
       <div className="flex items-center justify-between gap-2">
         <span
-          className={`inline-flex min-w-0 max-w-[60%] rounded-full px-2.5 py-0.5 text-xs font-medium ${getCategoryColor(categoryName).badge}`}
+          className={`inline-flex min-w-0 max-w-[60%] rounded-full px-2.5 py-0.5 text-xs font-medium ${getCategoryColor(categoryName, colors).badge}`}
         >
           <span className="truncate">{categoryName ?? "미분류"}</span>
         </span>

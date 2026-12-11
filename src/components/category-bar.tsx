@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Category } from "@/db/schema";
 import { LinkPending } from "@/components/link-pending";
-import { getCategoryColor } from "@/lib/category-colors";
+import { AddCategoryDialog } from "@/components/add-category-dialog";
+import { getCategoryColor, type CategoryColor } from "@/lib/category-colors";
 
 export const UNCATEGORIZED = "uncategorized";
 
@@ -40,10 +41,12 @@ function Chip({
 
 export function CategoryBar({
   categories,
+  colors,
   selected,
   showUncategorized,
 }: {
   categories: Category[];
+  colors: Map<string, CategoryColor>;
   selected: string | null;
   showUncategorized: boolean;
 }) {
@@ -57,7 +60,7 @@ export function CategoryBar({
           key={c.id}
           href={`/dashboard?category=${c.id}`}
           active={selected === c.id}
-          color={getCategoryColor(c.name)}
+          color={getCategoryColor(c.name, colors)}
         >
           {c.name}
         </Chip>
@@ -71,15 +74,7 @@ export function CategoryBar({
           미분류
         </Chip>
       )}
-      {/* 카테고리 추가 API/폼은 아직 없어 비활성 상태로 자리만 둔다. */}
-      <button
-        type="button"
-        disabled
-        title="준비 중"
-        className="inline-flex min-h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-dashed border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:text-slate-400"
-      >
-        <span aria-hidden>＋</span> 카테고리 추가
-      </button>
+      <AddCategoryDialog />
     </nav>
   );
 }
