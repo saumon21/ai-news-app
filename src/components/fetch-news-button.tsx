@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 
 type Status =
   | { kind: "idle" }
-  | { kind: "success"; added: number; failedSources: string[] }
+  | { kind: "success"; added: number; enrichFailed: number; failedSources: string[] }
   | { kind: "error"; message: string };
 
 export function FetchNewsButton() {
@@ -36,6 +36,7 @@ export function FetchNewsButton() {
       setStatus({
         kind: "success",
         added: data.added,
+        enrichFailed: data.enrichFailed ?? 0,
         failedSources: data.failedSources ?? [],
       });
       // 서버 컴포넌트(기사 목록)를 다시 렌더한다.
@@ -70,6 +71,8 @@ export function FetchNewsButton() {
       {status.kind === "success" && (
         <p role="status" className="text-sm text-slate-600 dark:text-slate-300">
           {status.added > 0 ? `신규 ${status.added}건` : "새 기사가 없습니다"}
+          {status.enrichFailed > 0 &&
+            ` · ${status.enrichFailed}건은 번역에 실패해 원문으로 저장했습니다`}
           {status.failedSources.length > 0 &&
             ` · 일부 소스(${status.failedSources.join(", ")})를 가져오지 못했습니다`}
         </p>
